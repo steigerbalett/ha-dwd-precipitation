@@ -1,14 +1,13 @@
 name: Docs deploy
 
-# Publishes the documentation site to GitHub Pages
-# (https://hoffmann77.github.io/ha-dwd-precipitation/). The site describes
-# the latest release, so it deploys when a release is published; run it by
-# hand to republish a docs-only fix (pick the release tag, or main).
+# Publishes this repository's documentation site to its own GitHub Pages
+# (https://<owner>.github.io/ha-dwd-precipitation/). The site describes the
+# latest release, so it deploys when a release is published ("Release asset"
+# starts it after publishing a draft); run it by hand to republish a docs-only
+# fix.
 #
-# Needs Settings -> Pages -> Source: "GitHub Actions". Runs only in the
-# repository whose site it is: a fork without Pages would fail at
-# configure-pages ("Get Pages site failed"), and its docs links point to
-# that site anyway (manifest "documentation").
+# Needs Settings -> Pages -> Source: "GitHub Actions". Until that is set the
+# run is skipped.
 
 on:
   release:
@@ -26,7 +25,7 @@ concurrency:
 jobs:
   build:
     name: Build docs
-    if: github.repository == 'Hoffmann77/ha-dwd-precipitation'
+    if: github.event.repository.has_pages
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -43,6 +42,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Build (en + de)
+        env:
+          DOCS_ORIGIN: https://${{ github.repository_owner }}.github.io
+          DOCS_REPO: ${{ github.server_url }}/${{ github.repository }}
         run: npm run build
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

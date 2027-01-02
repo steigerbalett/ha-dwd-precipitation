@@ -12,12 +12,19 @@ on:
       - "docs/adr/**"
       - ".github/workflows/docs-*.yml"
   workflow_dispatch:
+  # Called by sync-upstream.yml, to check a merge before it reaches main.
+  workflow_call:
+    inputs:
+      ref:
+        description: "The commit to check"
+        type: string
+        required: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: docs-build-${{ inputs.ref || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -31,6 +38,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.ref }}  # empty unless called: the commit that started the run
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:

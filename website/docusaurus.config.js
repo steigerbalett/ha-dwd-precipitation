@@ -10,7 +10,8 @@
 
 import {themes as prismThemes} from 'prism-react-renderer';
 
-const REPO = 'https://github.com/Hoffmann77/ha-dwd-precipitation';
+// A fork's deploy sets its own (docs-deploy.yml).
+const REPO = process.env.DOCS_REPO ?? 'https://github.com/Hoffmann77/ha-dwd-precipitation';
 
 // Set by Docusaurus for each locale it builds; links that differ by language
 // (labels are translated in i18n/, URLs are not) are picked here.
@@ -45,7 +46,7 @@ const config = {
   tagline:
     'Precipitation nowcasts and analyses from the German Weather Service (DWD) for Home Assistant',
 
-  url: 'https://hoffmann77.github.io',
+  url: process.env.DOCS_ORIGIN ?? 'https://hoffmann77.github.io',
   baseUrl: '/ha-dwd-precipitation/',
   organizationName: 'Hoffmann77',
   projectName: 'ha-dwd-precipitation',

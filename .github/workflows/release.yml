@@ -25,6 +25,7 @@ on:
 
 permissions:
   contents: write
+  actions: write   # to start "Docs deploy"
 
 concurrency:
   group: release-asset-${{ github.event.release.tag_name || inputs.tag }}
@@ -92,7 +93,12 @@ jobs:
         run: gh release upload "$TAG" "$GITHUB_WORKSPACE/$ASSET"
 
       # Publishing with GITHUB_TOKEN does not trigger the `published` run
-      # above again. The draft's prerelease flag is kept as set.
+      # above again, nor "Docs deploy". The draft's prerelease flag is kept as
+      # set.
       - name: Publish the draft
         if: steps.release.outputs.draft == 'true'
         run: gh release edit "$TAG" --draft=false
+
+      - name: Publish the docs of the release
+        if: steps.release.outputs.draft == 'true' && github.event.repository.has_pages
+        run: gh workflow run docs-deploy.yml --ref main   # Pages takes no deploy from a tag by default
